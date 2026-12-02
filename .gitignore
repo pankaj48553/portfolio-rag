@@ -1,0 +1,21 @@
+# Rust build output
+/target/
+**/*.rs.bk
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and local databases
+*.log
+*.sqlite
+*.sqlite3
+/data/
+
+# Editor / OS noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.vercel

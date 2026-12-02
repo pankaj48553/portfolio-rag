@@ -1,0 +1,15 @@
+.git/
+.gitignore
+target/
+*.env
+.env.*
+!.env.example
+Dockerfile
+docker-compose.yml
+.dockerignore
+*.log
+data/
+README.md
+docs/
+scripts/
+tests/
