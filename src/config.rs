@@ -250,6 +250,20 @@ impl Settings {
             .build()?;
 
         let mut settings: Self = source.try_deserialize()?;
+
+        // Render sets PORT automatically; use it if BIND_PORT is not set
+        if std::env::var("PORT").is_ok() && std::env::var("BIND_PORT").is_err() {
+            if let Ok(port) = std::env::var("PORT") {
+                if let Ok(parsed) = port.parse::<u16>() {
+                    settings.bind_port = parsed;
+                }
+            }
+        }
+        // Render requires binding to 0.0.0.0
+        if std::env::var("PORT").is_ok() && std::env::var("BIND_HOST").is_err() {
+            settings.bind_host = "0.0.0.0".to_owned();
+        }
+
         settings.normalize();
         settings.validate()?;
         Ok(settings)
