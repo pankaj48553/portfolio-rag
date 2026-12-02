@@ -23,7 +23,10 @@ FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libpq5 && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY --from=builder /app/target/release/portfolio-intelligence /usr/local/bin/portfolio-intelligence
+# Copy binary (handle both hyphen and underscore naming)
+RUN cp /app/target/release/portfolio-intelligence /usr/local/bin/portfolio-intelligence 2>/dev/null || \
+    cp /app/target/release/portfolio_intelligence /usr/local/bin/portfolio-intelligence
+
 COPY migrations ./migrations
 COPY prompts ./prompts
 COPY knowledge ./knowledge
