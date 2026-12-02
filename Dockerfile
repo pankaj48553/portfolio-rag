@@ -13,20 +13,19 @@ COPY migrations ./migrations
 COPY prompts ./prompts
 COPY knowledge ./knowledge
 
-# Build the release binary
+# Build the release binary and copy to a known location
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/app/target \
-    cargo build --release --locked
+    cargo build --release --locked && \
+    BINARY=$(ls /app/target/release/portfolio-* | head -1) && \
+    cp "$BINARY" /app/binary
 
 # Runtime stage
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libpq5 && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-# Copy binary (handle both hyphen and underscore naming)
-RUN cp /app/target/release/portfolio-intelligence /usr/local/bin/portfolio-intelligence 2>/dev/null || \
-    cp /app/target/release/portfolio_intelligence /usr/local/bin/portfolio-intelligence
-
+COPY --from=builder /app/binary /usr/local/bin/portfolio-intelligence
 COPY migrations ./migrations
 COPY prompts ./prompts
 COPY knowledge ./knowledge
