@@ -3,20 +3,22 @@ ARG RUST_VERSION=1.85
 FROM rust:${RUST_VERSION}-bookworm AS builder
 
 WORKDIR /app
-# Cache dependencies separately from source.
-COPY Cargo.toml Cargo.lock ./
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/app/target \
-    cargo build --release --locked
 
+# Copy manifests first for dependency caching
+COPY Cargo.toml Cargo.lock ./
+
+# Copy source code BEFORE building so cargo finds the targets
 COPY src ./src
 COPY migrations ./migrations
 COPY prompts ./prompts
 COPY knowledge ./knowledge
+
+# Build the release binary
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/app/target \
     cargo build --release --locked
 
+# Runtime stage
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libpq5 && rm -rf /var/lib/apt/lists/*
 
@@ -36,6 +38,4 @@ ENV APP_ENV=production \
 
 EXPOSE 8080
 
-# Run as a non-root user when possible; the image is built as root but the
-# process should be started with `USER` overridden by the orchestrator.
 ENTRYPOINT ["portfolio-intelligence"]
